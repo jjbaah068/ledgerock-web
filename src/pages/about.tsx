@@ -205,7 +205,7 @@ export default function About() {
                 <InitialsAvatar initials="B" name="Becky" tone="secondary" />
               </motion.div>
               <motion.div variants={fadeUp}>
-                <h3 className="font-headline text-2xl font-semibold text-neutral-800">Becky</h3>
+                <h3 className="font-headline text-2xl font-semibold text-neutral-800">Becky Butler Bergmann</h3>
                 <p className="text-sm font-medium text-secondary">Lead Agent</p>
                 <div className="mt-4 space-y-4 font-body text-[15px] leading-relaxed text-neutral-600">
                   <p>
