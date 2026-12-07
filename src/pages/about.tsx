@@ -8,6 +8,7 @@ import entrance from "../assets/img7.webp";
 import shorelineImage1 from '../assets/img11.webp'
 import dockImage1 from '../assets/nightliving.webp'
 import pointingFigure from '../assets/pointingfigure.webp'
+import danielPortrait from '../assets/daniel-butler.webp'
 
 const shorelineImage =
   shorelineImage1;
@@ -164,7 +165,15 @@ export default function About() {
               className="flex flex-col gap-8"
             >
               <motion.div variants={fadeUp} className="w-2/3 md:w-full">
-                <InitialsAvatar initials="DB" name="Daniel Butler" tone="primary" />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={danielPortrait}
+                  width={614}
+                  height={768}
+                  alt="Daniel Butler, arms crossed and smiling, with Table Rock Lake and autumn hills behind him"
+                  className="aspect-square w-full rounded-2xl object-cover object-[center_30%] ring-1 ring-primary/10 md:aspect-[4/5]"
+                />
               </motion.div>
               <motion.div variants={fadeUp}>
                 <h3 className="font-headline text-2xl font-semibold text-neutral-800">Daniel Butler</h3>
