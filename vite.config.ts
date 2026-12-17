@@ -2,6 +2,7 @@ import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
+import { seoPrerender } from './build/seo-prerender.ts'
 
 /**
  * Writes Netlify's `_redirects` into the build so the backend URL lives in an
@@ -38,11 +39,33 @@ function netlifyRedirects(proxyTarget: string | undefined): Plugin {
   }
 }
 
+/**
+ * The site's public origin, for canonical URLs, the sitemap and share images.
+ * SITE_URL wins; otherwise Netlify's URL (the primary domain) is used.
+ */
+function resolveSiteUrl(env: Record<string, string | undefined>, mode: string): string {
+  const value = (env.SITE_URL || env.URL || '').trim().replace(/\/+$/, '')
+  if (value) {
+    if (!/^https?:\/\//.test(value)) throw new Error(`SITE_URL is not a valid URL: "${value}"`)
+    return value
+  }
+  if (env.NETLIFY) throw new Error('Netlify did not provide URL. Set SITE_URL to the site\'s public address.')
+  if (mode === 'production') {
+    console.warn('SITE_URL is not set, so SEO tags in this build point at http://localhost:4173.')
+  }
+  return 'http://localhost:4173'
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
+  const siteUrl = resolveSiteUrl(env, mode)
   return {
-    plugins: [react(), tailwindcss(), netlifyRedirects(env.API_PROXY_TARGET)],
+    plugins: [react(), tailwindcss(), netlifyRedirects(env.API_PROXY_TARGET), seoPrerender(siteUrl)],
+    define: {
+      // Production origin for canonical and share URLs ('' means use the page's own origin).
+      __SITE_URL__: JSON.stringify(mode === 'production' ? siteUrl : ''),
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, './src'),

@@ -1,8 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
 import {
     ArrowLeft,
+    ChevronLeft,
+    ChevronRight,
+    Images,
     MapPin,
     Compass,
     Tag,
@@ -20,6 +23,8 @@ import { STATUS_STYLES } from "../data/lots";
 import { submitInquiry } from "../data/admindashboard";
 import { usePublicListing } from "../hooks/use-public-listings";
 import { errorFields, errorMessage } from "../lib/api";
+import { listingSeo, NOT_FOUND_SEO } from "../seo/pages";
+import { useSeo } from "../seo/useseo";
 
 
 const CINEMATIC_EASE = [0.16, 1, 0.3, 1] as const;
@@ -36,6 +41,7 @@ const LOT_FEATURES = [
 export default function PropertyDetail() {
     const { lotId } = useParams<{ lotId: string }>();
     const { listing: lot, loading, failed } = usePublicListing(lotId ?? "");
+    useSeo(lot ? listingSeo(lot) : loading ? null : NOT_FOUND_SEO);
     const [selectedPhoto, setSelectedPhoto] = useState({ id: "", index: 0 });
 
     const [isSubmitted, setIsSubmitted] = useState(false);
@@ -107,14 +113,23 @@ export default function PropertyDetail() {
         );
     }
 
+    const photoCount = lot.gallery.length;
     const photoIndex = selectedPhoto.id === lot.id ? selectedPhoto.index : 0;
     const mainImage = lot.gallery[photoIndex] ?? lot.image;
-    const thumbnails = lot.gallery
-        .map((src, index) => ({ src, index }))
-        .filter(({ index }) => index !== photoIndex);
-    const photoAlt = lot.isPlaceholderImage
-        ? "Example home built at Ledge Rock"
-        : `${lot.name} at Ledge Rock at Cricket Creek`;
+    const caption = lot.galleryCaptions?.[photoIndex];
+    const showPhoto = (index: number) =>
+        setSelectedPhoto({ id: lot.id, index: (index + photoCount) % photoCount });
+    // Thumbnail sizing: one column for small galleries, two for larger ones,
+    // sized so up to four rows fill the 420px column beside the main photo.
+    const thumbCols = photoCount > 4 ? 2 : 1;
+    const thumbRows = Math.min(Math.ceil(photoCount / thumbCols), 4);
+    const thumbHeight = (420 - 12 * (thumbRows - 1)) / thumbRows;
+    const altFor = (index: number) =>
+        lot.isPlaceholderImage
+            ? "Example home built at Ledge Rock"
+            : lot.galleryCaptions?.[index]
+              ? `${lot.name}: ${lot.galleryCaptions[index]}`
+              : `${lot.name} at Ledge Rock at Cricket Creek, photo ${index + 1} of ${photoCount}`;
     const quickSpecs = [
         ...lot.specs,
         ...(lot.viewType ? [{ label: "View Type", value: lot.viewType, icon: Compass }] : []),
@@ -165,50 +180,115 @@ export default function PropertyDetail() {
                         </p>
                     </div>
 
-                    {/* Image gallery:  */}
-                    <div key={lot.id} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    {/* Image gallery: main photo with prev/next + counter, all thumbnails beside it */}
+                    <div key={lot.id} className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <motion.div
                             initial={{ opacity: 0, scale: 1.04, filter: "blur(10px)" }}
                             animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                             transition={{ duration: 0.8, ease: CINEMATIC_EASE }}
-                            className={`relative overflow-hidden rounded-2xl ${thumbnails.length > 0 ? "sm:col-span-2" : "sm:col-span-3"}`}
+                            className={`relative overflow-hidden rounded-2xl bg-neutral-100 ${photoCount > 1 ? "sm:col-span-2" : "sm:col-span-3"}`}
+                            onKeyDown={(e) => {
+                                if (photoCount < 2) return;
+                                if (e.key === "ArrowRight") showPhoto(photoIndex + 1);
+                                if (e.key === "ArrowLeft") showPhoto(photoIndex - 1);
+                            }}
                         >
+                            {/* Blurred copy fills the frame so the whole photo (incl. lot-line
+                                labels and site-map notes) is shown uncropped. */}
                             <img
                                 src={mainImage}
-                                alt={photoAlt}
-                                className="h-[420px] w-full object-cover"
+                                alt=""
+                                aria-hidden
+                                className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
                             />
+                            <motion.img
+                                key={mainImage}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ duration: 0.35 }}
+                                src={mainImage}
+                                alt={altFor(photoIndex)}
+                                className="relative h-[300px] w-full object-contain sm:h-[420px]"
+                            />
+
                             {lot.isPlaceholderImage && (
                                 <span className="absolute bottom-4 left-4 rounded-full bg-black/60 px-3 py-1 font-body text-xs text-white">
                                     Example home &mdash; lot photography coming soon
                                 </span>
                             )}
+
+                            {photoCount > 1 && (
+                                <>
+                                    <span
+                                        aria-live="polite"
+                                        className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 font-body text-xs font-medium text-white backdrop-blur-sm"
+                                    >
+                                        <Images className="h-3.5 w-3.5" />
+                                        {photoIndex + 1} / {photoCount}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => showPhoto(photoIndex - 1)}
+                                        aria-label="Previous photo"
+                                        className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-neutral-800 shadow-md backdrop-blur-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => showPhoto(photoIndex + 1)}
+                                        aria-label="Next photo"
+                                        className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-neutral-800 shadow-md backdrop-blur-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+                                </>
+                            )}
+
                         </motion.div>
 
-                        {thumbnails.length > 0 && (
-                        <div data-lenis-prevent className="grid max-h-[420px] grid-cols-2 gap-4 overflow-y-auto sm:grid-cols-1">
-                            {thumbnails.map(({ src, index }, i) => (
+                        {caption && (
+                            <p className="font-body sm:order-last text-sm text-neutral-700/80 sm:col-span-2">
+                                {caption}
+                            </p>
+                        )}
+
+                        {photoCount > 1 && (
+                        <div
+                            data-lenis-prevent
+                            style={{ "--thumb-h": `${thumbHeight}px` } as CSSProperties}
+                            className={`flex gap-3 overflow-x-auto pb-1 sm:grid sm:max-h-[420px] sm:overflow-y-auto sm:overflow-x-visible sm:pb-0 ${thumbCols === 2 ? "sm:grid-cols-2" : "sm:grid-cols-1"}`}
+                        >
+                            {lot.gallery.map((src, index) => {
+                                const active = index === photoIndex;
+                                return (
                                 <motion.button
                                     type="button"
-                                    key={src}
-                                    onClick={() => setSelectedPhoto({ id: lot.id, index })}
-                                    aria-label={`Show photo ${index + 1} of ${lot.gallery.length}`}
+                                    key={`${src}-${index}`}
+                                    onClick={() => showPhoto(index)}
+                                    aria-label={`Show photo ${index + 1} of ${photoCount}${lot.galleryCaptions?.[index] ? `: ${lot.galleryCaptions[index]}` : ""}`}
+                                    aria-current={active ? "true" : undefined}
                                     initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
                                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                                     transition={{
                                         duration: 0.6,
                                         ease: CINEMATIC_EASE,
-                                        delay: 0.3 + i * 0.12,
+                                        delay: 0.3 + index * 0.06,
                                     }}
-                                    className="overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-(--thumb-h) sm:w-full ${active ? "" : "opacity-60 hover:opacity-100"}`}
                                 >
                                     <img loading="lazy" decoding="async"
                                         src={src}
-                                        alt={photoAlt}
-                                        className="h-[200px] w-full object-cover"
+                                        alt=""
+                                        className="h-full w-full object-cover"
                                     />
+                                    {active && (
+                                        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl ring-[3px] ring-inset ring-primary" />
+                                    )}
                                 </motion.button>
-                            ))}
+                                );
+                            })}
                         </div>
                         )}
                     </div>

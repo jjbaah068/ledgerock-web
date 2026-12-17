@@ -1,6 +1,6 @@
 import { motion, type Variants } from "motion/react";
 import { MapPin, Ruler, Waves } from "lucide-react";
-import lotimg1 from "../assets/img2.webp";
+import lotimg1 from "../assets/lot4/lot4-aerial-boundary.webp";
 import lotimg2 from "../assets/img3.webp";
 import lotimg3 from "../assets/img4.webp";
 
@@ -23,17 +23,17 @@ const FEATURED_LOTS: Lot[] = [
     name: "Lot 4",
     status: "Available",
     price: "Price on Request",
-    acreage: "1.1 acres",
+    acreage: "1.2 acres",
     shoreline: "210 ft shoreline",
     viewType: "Lakefront",
     image: lotimg1,
   },
   {
-    id: "lot-7",
-    name: "Lot 7",
+    id: "lot-10",
+    name: "Lot 10",
     status: "Available",
     price: "Price on Request",
-    acreage: "0.9 acres",
+    acreage: "1.0 acres",
     shoreline: "Lake access via Dock Road",
     viewType: "Lakeview",
     image: lotimg2,
@@ -90,7 +90,7 @@ export default function FeaturedLots() {
           </h2>
           <div className="mx-auto mt-3 h-0.5 w-16 bg-tertiary" />
           <p className="mt-5 font-body text-base text-neutral-700/80">
-            Seven lots are ready to build now, part of a fourteen-lot gated
+            Five lots are ready to build now, part of a fourteen-lot gated
             community set on twenty acres and 1,250 feet of Table Rock Lake
             shoreline.
           </p>

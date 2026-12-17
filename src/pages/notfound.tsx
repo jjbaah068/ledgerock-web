@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import Navbar from "../components/navbar";
@@ -7,15 +6,8 @@ import notFoundImage from "../assets/404.webp";
 
 /** Shown for any URL that doesn't match a route. */
 export default function NotFound() {
+  // Title and noindex come from RouteSeo.
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const previous = document.title;
-    document.title = "Page Not Found | LedgeRock";
-    return () => {
-      document.title = previous;
-    };
-  }, []);
 
   return (
     <div className="bg-[#FAF7F1]">
