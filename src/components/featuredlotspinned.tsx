@@ -7,10 +7,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { ArrowRight, ArrowUpRight, MapPin, Ruler, Waves, type LucideIcon } from "lucide-react";
-import lotimg1 from "../assets/img2.webp";
-import lotimg2 from "../assets/img3.webp";
-import lotimg3 from "../assets/img4.webp";
-import { usePublicListings } from "../hooks/use-public-listings";
+import { LOTS } from "../data/lots";
 import { useLenis } from "../lib/lenis";
 
 type LotStatus = "Available" | "Reserved" | "Sold";
@@ -28,50 +25,30 @@ interface Slide {
 
 const LOCATION = "Ledge Rock at Cricket Creek, Omaha, AR";
 
-const FALLBACK_SLIDES: Slide[] = [
-  {
-    id: "lot-4",
-    name: "Lot 4",
-    status: "Available",
-    price: "Price on Request",
-    viewType: "Lakefront",
-    image: lotimg1,
+// The home page features these lots only, in this order. Their details come
+// from src/data/lots.ts so the carousel always matches the property pages.
+const FEATURED_LOT_IDS = ["lot-4", "lot-5", "lot-6"];
+
+const SLIDES: Slide[] = FEATURED_LOT_IDS.flatMap((id) => {
+  const lot = LOTS.find((l) => l.id === id);
+  if (!lot) return [];
+  return [{
+    id: lot.id,
+    name: lot.name,
+    status: lot.status,
+    price: lot.price,
+    viewType: lot.viewType,
+    image: lot.image,
     location: LOCATION,
     specs: [
-      { label: "Acreage", value: "1.1 acres", icon: Ruler },
-      { label: "Shoreline", value: "210 ft shoreline", icon: Waves },
+      { label: "Acreage", value: lot.acreage, icon: Ruler },
+      { label: "Shoreline", value: lot.shoreline, icon: Waves },
     ],
-  },
-  {
-    id: "lot-7",
-    name: "Lot 7",
-    status: "Available",
-    price: "Price on Request",
-    viewType: "Lakeview",
-    image: lotimg2,
-    location: LOCATION,
-    specs: [
-      { label: "Acreage", value: "0.9 acres", icon: Ruler },
-      { label: "Shoreline", value: "Lake access via Dock Road", icon: Waves },
-    ],
-  },
-  {
-    id: "lot-6",
-    name: "Lot 6",
-    status: "Available",
-    price: "Price on Request",
-    viewType: "Lakefront",
-    image: lotimg3,
-    location: LOCATION,
-    specs: [
-      { label: "Acreage", value: "1.3 acres", icon: Ruler },
-      { label: "Shoreline", value: "180 ft shoreline", icon: Waves },
-    ],
-  },
-];
+  }];
+});
 
 const STATS = [
-  { value: "7", label: "Lots ready to build" },
+  { value: "5", label: "Lots ready to build" },
   { value: "14", label: "Lot gated community" },
   { value: "20", label: "Acres of hillside" },
   { value: "1,250", label: "Feet of shoreline" },
@@ -97,11 +74,7 @@ interface Layout {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function FeaturedLotsPinned() {
-  const { published } = usePublicListings();
-  const slides: Slide[] = [
-    ...published.filter((listing) => listing.status === "Available"),
-    ...FALLBACK_SLIDES,
-  ].slice(0, 4);
+  const slides = SLIDES;
 
   const reduceMotion = useReducedMotion();
   return reduceMotion ? <StaticLots slides={slides} /> : <ScrollGallery slides={slides} />;
@@ -286,7 +259,7 @@ function IntroPanel({ total }: { total: number }) {
         <span className="italic text-tertiary">Ledge Rock</span>
       </motion.h2>
       <p className="mt-5 max-w-md font-body text-base leading-relaxed text-white/70">
-        Seven lots are ready to build now, part of a fourteen-lot gated community set on twenty acres and
+        Five lots are ready to build now, part of a fourteen-lot gated community set on twenty acres and
         1,250 feet of Table Rock Lake shoreline.
       </p>
 
@@ -411,7 +384,7 @@ function EndCard() {
         <br />
         <span className="text-white/50">at Ledge Rock</span>
       </span>
-      <span className="mt-3 block w-full font-body text-sm text-white/55">Prices, acreage and shoreline for all seven.</span>
+      <span className="mt-3 block w-full font-body text-sm text-white/55">Prices, acreage and shoreline for all five.</span>
     </a>
   );
 }
@@ -428,7 +401,7 @@ function StaticLots({ slides }: { slides: Slide[] }) {
         Available at <span className="italic text-tertiary">Ledge Rock</span>
       </h2>
       <p className="mt-4 max-w-2xl font-body text-base text-white/70">
-        Seven lots are ready to build now, part of a fourteen-lot gated community set on twenty acres and 1,250
+        Five lots are ready to build now, part of a fourteen-lot gated community set on twenty acres and 1,250
         feet of Table Rock Lake shoreline.
       </p>
       <ul className="-mx-6 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-4 lg:-mx-16 lg:px-16">

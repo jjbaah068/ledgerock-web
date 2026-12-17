@@ -1,11 +1,11 @@
 import { motion } from "motion/react";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import masterPlan from "../assets/img6.webp";
+import masterPlan from "../assets/site/lots-4-5-6-site-map.webp";
 import aboutHeroLg from "../assets/about-hero-1920.jpg";
 import aboutHeroSm from "../assets/about-hero-1280.jpg";
 import entrance from "../assets/img7.webp";
-import shorelineImage1 from '../assets/img11.webp'
+import shorelineImage1 from '../assets/shoreline-marina-aerial.webp'
 import dockImage1 from '../assets/nightliving.webp'
 import pointingFigure from '../assets/pointingfigure.webp'
 import danielPortrait from '../assets/daniel-butler.webp'
@@ -262,7 +262,9 @@ export default function About() {
               </div>
               <img loading="lazy" decoding="async"
                 src={masterPlan}
-                alt="Master site plan"
+                width={1600}
+                height={1200}
+                alt="Aerial view of Lots 2 through 6 with approximate lot lines, showing Lots 4, 5 and 6 available and the lake shoreline below"
                 className="mt-8 w-full rounded-xl object-contain shadow-sm ring-1 ring-neutral-900/5"
               />
             </motion.div>

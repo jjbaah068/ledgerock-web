@@ -18,6 +18,7 @@ export interface Listing {
   viewType?: "Lakefront" | "Lakeview";
   image: string;
   gallery: string[];
+  galleryCaptions?: string[];
   isPlaceholderImage?: boolean;
   description: string;
   location: string;
@@ -61,6 +62,7 @@ function fromLot(lot: Lot): Listing {
     viewType: lot.viewType,
     image: lot.image,
     gallery: lot.gallery,
+    galleryCaptions: lot.galleryCaptions,
     isPlaceholderImage: lot.isPlaceholderImage,
     description: lot.description,
     location: DEFAULT_LOCATION,

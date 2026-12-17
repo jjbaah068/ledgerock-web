@@ -1,25 +1,41 @@
-import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, type Variants } from "motion/react";
-import { MapPin, Search, ArrowRight, X } from "lucide-react";
+import { MapPin, ArrowRight, Images } from "lucide-react";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import { STATUS_STYLES, type LotStatus } from "../data/lots";
+import { STATUS_STYLES } from "../data/lots";
 import { usePublicListings } from "../hooks/use-public-listings";
-
-const STATUS_FILTERS: Array<LotStatus | "All"> = [
-  "All",
-  "Available",
-  "Reserved",
-  "Sold",
-];
-const VIEW_TYPE_FILTERS: Array<"Lakefront" | "Lakeview" | "All"> = [
-  "All",
-  "Lakefront",
-  "Lakeview",
-];
+import modernHomePoolAerial from "../assets/homes/modern-home-pool-aerial.webp";
+import lakeviewCottageAerial from "../assets/homes/lakeview-cottage-aerial.webp";
+import modernHomePoolDeck from "../assets/homes/modern-home-pool-deck.webp";
+import stoneDeckHome from "../assets/homes/stone-deck-home.webp";
+import modernWalkoutHome from "../assets/homes/modern-walkout-home.webp";
 
 const CINEMATIC_EASE = [0.16, 1, 0.3, 1] as const;
+
+// The first home is the feature image: it fills two columns and two rows on desktop.
+const FINISHED_HOMES = [
+  {
+    src: modernHomePoolAerial,
+    alt: "Aerial view of a modern two-story home with a pool, covered patio and stacked stone retaining walls",
+  },
+  {
+    src: lakeviewCottageAerial,
+    alt: "Gray metal-roof cottage with Table Rock Lake and autumn hills behind it",
+  },
+  {
+    src: modernHomePoolDeck,
+    alt: "Cable-rail upper deck over a cedar-post covered patio beside the pool",
+  },
+  {
+    src: stoneDeckHome,
+    alt: "Green board-and-batten home with a stone chimney, long wooden deck and terraced lawn",
+  },
+  {
+    src: modernWalkoutHome,
+    alt: "Modern two-story home with a covered balcony and walkout lower level among autumn trees",
+  },
+];
 
 const container: Variants = {
   hidden: {},
@@ -42,33 +58,7 @@ const cardItem: Variants = {
 };
 
 export default function Properties() {
-  const { listings, failed } = usePublicListings();
-  const [statusFilter, setStatusFilter] =
-    useState<(typeof STATUS_FILTERS)[number]>("All");
-  const [viewTypeFilter, setViewTypeFilter] =
-    useState<(typeof VIEW_TYPE_FILTERS)[number]>("All");
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredLots = useMemo(() => {
-    return listings.filter((lot) => {
-      const matchesStatus = statusFilter === "All" || lot.status === statusFilter;
-      const matchesViewType =
-        viewTypeFilter === "All" || lot.viewType === viewTypeFilter;
-      const matchesSearch =
-        searchQuery.trim() === "" ||
-        lot.name.toLowerCase().includes(searchQuery.trim().toLowerCase());
-      return matchesStatus && matchesViewType && matchesSearch;
-    });
-  }, [listings, statusFilter, viewTypeFilter, searchQuery]);
-
-  const hasActiveFilters =
-    statusFilter !== "All" || viewTypeFilter !== "All" || searchQuery !== "";
-
-  function clearFilters() {
-    setStatusFilter("All");
-    setViewTypeFilter("All");
-    setSearchQuery("");
-  }
+  const { listings } = usePublicListings();
 
   return (
     <>
@@ -93,89 +83,6 @@ export default function Properties() {
         </motion.div>
       </section>
 
-      {/* Filter bar */}
-      <motion.section
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: CINEMATIC_EASE, delay: 0.15 }}
-        className="bg-[#FAF7F1] px-6 pb-12 lg:px-8"
-      >
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {/* Left group */}
-          <div className="flex flex-wrap items-center gap-3">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-              className="rounded-full border border-neutral-200 bg-white px-5 py-2.5 font-body text-sm text-neutral-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-            >
-              {STATUS_FILTERS.map((status) => (
-                <option key={status} value={status}>
-                  {status === "All" ? "Status" : status}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={viewTypeFilter}
-              onChange={(e) =>
-                setViewTypeFilter(e.target.value as typeof viewTypeFilter)
-              }
-              className="rounded-full border border-neutral-200 bg-white px-5 py-2.5 font-body text-sm text-neutral-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-            >
-              {VIEW_TYPE_FILTERS.map((viewType) => (
-                <option key={viewType} value={viewType}>
-                  {viewType === "All" ? "View Type" : viewType}
-                </option>
-              ))}
-            </select>
-
-            <AnimatePresence>
-              {hasActiveFilters && (
-                <motion.button
-                  type="button"
-                  onClick={clearFilters}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex items-center gap-1 font-body text-sm text-neutral-700/60 transition-colors hover:text-primary"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  Clear filters
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Right group */}
-          <div className="flex items-center gap-3">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name..."
-              className="rounded-full border border-neutral-200 bg-white px-5 py-2.5 font-body text-sm text-neutral-700 placeholder:text-neutral-700/40 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-            />
-            <button
-              type="button"
-              aria-label="Search lots"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        <p className="mx-auto mt-4 max-w-6xl font-body text-sm text-neutral-700/60">
-          Showing {filteredLots.length} of {listings.length} properties
-        </p>
-        {failed && (
-          <p role="status" className="mx-auto mt-2 max-w-6xl font-body text-sm text-neutral-700/60">
-            Our newest listings could not be loaded right now. Please check back shortly.
-          </p>
-        )}
-      </motion.section>
-
       {/* Lot grid - Refactored for Premium Layout */}
       <section className="bg-white px-6 py-20 lg:px-8">
         <motion.div
@@ -185,7 +92,7 @@ export default function Properties() {
           className="mx-auto flex max-w-6xl flex-col gap-24 lg:gap-32"
         >
           <AnimatePresence mode="popLayout">
-            {filteredLots.length === 0 ? (
+            {listings.length === 0 ? (
               <motion.p
                 key="empty"
                 initial={{ opacity: 0 }}
@@ -193,10 +100,10 @@ export default function Properties() {
                 exit={{ opacity: 0 }}
                 className="text-center font-body text-[15px] text-neutral-700/70"
               >
-                No lots match your filters right now.
+                No lots are listed right now. Please check back soon.
               </motion.p>
             ) : (
-              filteredLots.map((lot, index) => (
+              listings.map((lot, index) => (
                 <motion.div
                   key={lot.id}
                   layout
@@ -221,6 +128,12 @@ export default function Properties() {
                     >
                       {lot.status}
                     </span>
+                    {lot.gallery.length > 1 && !lot.isPlaceholderImage && (
+                      <span className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 font-body text-xs font-medium text-white backdrop-blur-md">
+                        <Images className="h-3.5 w-3.5" />
+                        {lot.gallery.length} photos
+                      </span>
+                    )}
                     {lot.isPlaceholderImage && (
                       <span className="absolute bottom-4 left-4 rounded-full bg-black/60 px-4 py-1.5 font-body text-xs text-white backdrop-blur-md">
                         Example home &mdash; photography coming soon
@@ -273,6 +186,60 @@ export default function Properties() {
             )}
           </AnimatePresence>
         </motion.div>
+      </section>
+
+      {/* Finished homes */}
+      <section className="bg-[#FAF7F1] px-6 py-20 lg:px-8 lg:py-28">
+        <div className="mx-auto max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
+            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: CINEMATIC_EASE }}
+            className="mx-auto max-w-2xl text-center"
+          >
+            <p className="font-body text-xs font-semibold uppercase tracking-widest text-primary">
+              Finished Homes
+            </p>
+            <h2 className="mt-3 font-headline text-3xl font-semibold text-neutral-800 sm:text-4xl">
+              Built on the Lake
+            </h2>
+            <p className="mt-4 font-body text-base text-neutral-700/80">
+              From modern builds with pools to classic stone-and-cedar retreats,
+              see what a finished home on these hillsides can look like.
+            </p>
+          </motion.div>
+
+          <motion.div
+            variants={container}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-100px" }}
+            className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 md:h-[820px] md:grid-cols-4 md:grid-rows-2 md:gap-8"
+          >
+            {FINISHED_HOMES.map((home, index) => (
+              <motion.div
+                key={home.src}
+                variants={cardItem}
+                className={`group relative overflow-hidden rounded-2xl shadow-sm ring-1 ring-neutral-900/5 ${
+                  index === 0
+                    ? "aspect-[4/3] sm:col-span-2 md:col-span-2 md:row-span-2 md:aspect-auto"
+                    : "aspect-[4/3] md:aspect-auto"
+                }`}
+              >
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={home.src}
+                  width={1600}
+                  height={1198}
+                  alt={home.alt}
+                  className="h-full w-full scale-110 object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.15]"
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
       </section>
 
       <Footer />

@@ -21,6 +21,7 @@ import ScrollToTop from "./components/scrolltotop.tsx";
 import Privacy from "./pages/privacy.tsx";
 import NotFound from "./pages/notfound.tsx";
 import FeedbackProvider from "./components/feedbackprovider.tsx";
+import RouteSeo from "./components/routeseo.tsx";
 
 
 function RootLayout() {
@@ -53,6 +54,7 @@ function RootLayout() {
     <LenisContext.Provider value={lenis}>
       <FeedbackProvider>
         <ScrollToTop />
+        <RouteSeo />
         <Outlet />
       </FeedbackProvider>
     </LenisContext.Provider>

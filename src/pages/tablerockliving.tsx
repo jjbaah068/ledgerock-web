@@ -6,8 +6,9 @@ import {
   ArrowDown} from "lucide-react";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import shorelineImage1 from "../assets/img11.webp";
-import communityImage1 from "../assets/Lasater-14.webp";
+import LotsMap from "../components/lotsmap";
+import shorelineImage1 from "../assets/shoreline-marina-aerial.webp";
+import communityImage1 from "../assets/community-home-pool-aerial.webp";
 import golfImage1 from "../assets/img13.webp";
 import detective from "../assets/detective.webp";
 import dockImage1 from "../assets/Lasater-2.webp";
@@ -216,10 +217,6 @@ export default function TableRockLiving() {
             Cricket Creek Marina under the Remote Service Dock provisions of
             the Corps of Engineers Shoreline Management Plan.
           </p>
-          <p className="mt-4 font-body text-sm italic text-neutral-700/60">
-            *The proposed dock location is pending approval by the Corps of
-            Engineers.
-          </p>
         </div>
       </motion.section>
 
@@ -243,13 +240,7 @@ export default function TableRockLiving() {
 
         <div className="mx-auto mt-16 grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-5">
           <div className="overflow-hidden rounded-2xl border border-neutral-100 lg:col-span-3">
-            <iframe
-              src="https://www.google.com/maps?q=Omaha,+AR&z=10&output=embed"
-              className="h-[420px] w-full border-0 grayscale filter transition-all duration-500 hover:grayscale-0 lg:h-[100%]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title="Map of Ledge Rock"
-            />
+            <LotsMap className="h-[420px] w-full lg:h-full lg:min-h-[420px]" />
           </div>
 
           <div className="flex flex-col gap-8 lg:col-span-2">

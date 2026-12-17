@@ -1,6 +1,6 @@
 import { MotionConfig, motion } from "motion/react";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import heroImage from "../assets/hero-table-rock-lake-aerial.webp";
+import heroImage from "../assets/hero-autumn-lake-aerial.webp";
 
 const HEADLINE = "Find a Place You'll Be Proud to Call Home";
 const HEADLINE_WORDS = HEADLINE.split(" ");
@@ -21,8 +21,8 @@ export default function Hero() {
           <motion.img
             src={heroImage}
             alt=""
-            width={1800}
-            height={1347}
+            width={1448}
+            height={1086}
             decoding="async"
             fetchPriority="high"
             initial={{ scale: 1.06 }}
