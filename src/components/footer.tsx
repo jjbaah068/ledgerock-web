@@ -114,7 +114,7 @@ export default function Footer() {
         <div className="mt-16 flex flex-col sm:flex-row items-center justify-between text-xs text-[#6B6358] border-t border-[#4A4E4A]/10 pt-6">
           <p>&copy; {year} Lakeshore Properties Group, LLC. All rights reserved.</p>
           <p>
-            Site by{" "}
+            Powered by{" "}
             <a
               href="https://nexuxgh.com"
               target="_blank"
